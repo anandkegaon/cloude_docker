@@ -1,0 +1,40 @@
+version: "3.9"
+
+services:
+
+  web:
+    build: .
+    container_name: flask-app
+    ports:
+      - "5000:5000"
+    environment:
+      - DATABASE_URL=postgresql://admin:secret@db:5432/mydb
+      - FLASK_ENV=development
+    depends_on:
+      - db
+    volumes:
+      - .:/app
+    restart: on-failure
+
+  db:
+    image: postgres:15
+    container_name: postgres-db
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: mydb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+volumes:
+  pg_data:
+
+# Usage:
+#   docker compose up --build -d                    → start Flask + PostgreSQL
+#   docker compose logs -f web                      → watch app logs
+#   docker compose exec db psql -U admin -d mydb    → open psql shell
+#   docker compose down                             → stop everything
+#   docker compose down -v                          → stop + delete DB data
